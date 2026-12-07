@@ -1,0 +1,157 @@
+name: CI
+
+# Lint, type-check and test on every supported Python, then build the wheel and sdist and import
+# every module from the wheel in clean environments, without and with the manifest extra.
+# No secrets are used.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Poetry
+        run: pipx install poetry==2.5.1
+
+      - name: Configure Poetry in-project venv
+        run: poetry config virtualenvs.in-project true
+
+      - name: Cache Poetry virtualenv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: py-venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml', 'poetry.lock') }}
+          restore-keys: py-venv-${{ runner.os }}-${{ matrix.python-version }}-
+
+      - name: Install locked dependencies
+        run: |
+          poetry check --lock
+          poetry sync --no-interaction
+          git diff --exit-code -- poetry.lock
+
+      - name: Ruff lint
+        run: poetry run ruff check .
+
+      - name: Ruff format check
+        run: poetry run ruff format --check .
+
+      - name: Mypy strict type-check
+        run: poetry run mypy src tests
+
+      - name: Tests
+        run: poetry run pytest -q
+
+  package:
+    name: Wheel install (Python ${{ matrix.python-version }})
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Poetry
+        run: pipx install poetry==2.5.1
+
+      - name: Build wheel and sdist
+        run: |
+          poetry build --no-interaction
+          ls -l dist
+          test "$(ls dist/*.whl | wc -l)" -eq 1
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+
+      - name: Write the import check
+        run: |
+          cat > "$RUNNER_TEMP/import_check.py" <<'PY'
+          """Import every module of the installed wheel; argv[1] is "plain" or "manifest"."""
+
+          import importlib
+          import importlib.metadata
+          import importlib.resources
+          import pkgutil
+          import sys
+
+          import data_platform_core
+
+          with_extra = sys.argv[1] == "manifest"
+          location = data_platform_core.__file__ or ""
+          assert "site-packages" in location, f"not imported from the wheel: {location}"
+          assert importlib.metadata.version("data-platform-core") == data_platform_core.__version__
+          assert importlib.resources.files("data_platform_core").joinpath("py.typed").is_file()
+
+          prefix = "data_platform_core."
+          names = sorted(i.name for i in pkgutil.walk_packages(data_platform_core.__path__, prefix))
+          for name in names:
+              if name == "data_platform_core.manifest" and not with_extra:
+                  try:
+                      importlib.import_module(name)
+                  except ModuleNotFoundError as error:
+                      assert error.name == "dataexcept", error.name
+                      assert "data-platform-core[manifest]" in str(error), str(error)
+                  else:
+                      raise SystemExit("the manifest module imported without the extra")
+                  continue
+              importlib.import_module(name)
+
+          installed = {d.metadata["Name"].lower() for d in importlib.metadata.distributions()}
+          third_party = installed - {"data-platform-core", "pip", "setuptools", "wheel"}
+          expected = {"dataexcept"} if with_extra else set()
+          assert third_party == expected, f"unexpected distributions: {sorted(third_party)}"
+          print(f"{sys.argv[1]}: checked {len(names) + 1} modules from {location}")
+          PY
+
+      - name: Install the wheel without extras and import every module
+        run: |
+          python -m venv "$RUNNER_TEMP/plain"
+          "$RUNNER_TEMP/plain/bin/python" -m pip install --quiet "$(ls dist/*.whl)"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/plain/bin/python" -I import_check.py plain
+
+      - name: Install the wheel with the manifest extra and import every module
+        run: |
+          python -m venv "$RUNNER_TEMP/manifest"
+          "$RUNNER_TEMP/manifest/bin/python" -m pip install --quiet "$(ls dist/*.whl)[manifest]"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/manifest/bin/python" -I import_check.py manifest
+
+      - name: Upload the distributions
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
