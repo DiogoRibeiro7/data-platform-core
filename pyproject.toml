@@ -1,0 +1,44 @@
+[tool.poetry]
+name = "data-platform-core"
+version = "0.1.0"
+description = "Shared contracts for the data platform: configuration, validation, run metadata and storage protocols."
+authors = []
+readme = "README.md"
+license = "MIT"
+packages = [{ include = "data_platform_core", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.15"
+# Optional: only data_platform_core.manifest uses it (tests/test_dependency_boundary.py).
+DataExcept = { version = "1.2.0", optional = true }
+
+[tool.poetry.extras]
+manifest = ["DataExcept"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+ruff = ">=0.4"
+mypy = ">=1.10"
+# The manifest tests and its type check need the extra in the development environment.
+DataExcept = "1.2.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
