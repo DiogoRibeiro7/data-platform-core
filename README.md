@@ -1,7 +1,8 @@
 # data-platform-core
 
-Shared contracts for the data platform: configuration, validation, run metadata, manifests and
-small storage and messaging protocols. It is the lowest of the platform packages:
+Shared contracts for the data platform: configuration, validation, run metadata, manifests, table
+and document contracts, and small storage and messaging protocols. It is the lowest of the
+platform packages:
 
 | Package | May import |
 |---|---|
@@ -41,8 +42,11 @@ registry, and no account, project, bucket or host names.
 | `data_platform_core.config.hosts` | `is_loopback`: which hosts may skip TLS |
 | `data_platform_core.config.pipeline` | JSON job parameters (`defaults < config file < CLI flags`) |
 | `data_platform_core.config.providers` | provider-independent capability, evidence and quota model and the threshold gate |
+| `data_platform_core.config.extensions` | `ExtensionPoint` and `RegistryError`: a lower layer looks up what a higher layer registers, without importing it |
 | `data_platform_core.arguments` | `SafeParser`: argument errors that never echo the input |
 | `data_platform_core.errors` | `Rejected` |
+| `data_platform_core.tables` | `SourceTable`, a verified table with its column contract, key and SHA-256 pins; `canonical_sha256`, a content digest independent of row order and driver value types |
+| `data_platform_core.documents.contracts` | `DocumentContract`: a table's rows as validated documents with key-derived `_id`s, the `$jsonSchema` validator, and documents back to rows for fingerprinting |
 | `data_platform_core.validation` | composable data-quality rules and the validation runner |
 | `data_platform_core.observability` | `RunTracker`, `Timer`, run metadata; atomic Prometheus textfile export |
 | `data_platform_core.manifest` | pipeline output manifests (`manifest` extra) |
@@ -77,16 +81,16 @@ Poetry:
 
 ```toml
 [tool.poetry.dependencies]
-data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.1.0" }
+data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0" }
 # or, with the manifest writer:
-# data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.1.0", extras = ["manifest"] }
+# data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0", extras = ["manifest"] }
 ```
 
 pip:
 
 ```sh
-pip install "data-platform-core @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.1.0"
-pip install "data-platform-core[manifest] @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.1.0"
+pip install "data-platform-core @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.0"
+pip install "data-platform-core[manifest] @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.0"
 ```
 
 Python 3.11 to 3.14. Without the `manifest` extra every module except
