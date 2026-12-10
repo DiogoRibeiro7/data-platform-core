@@ -18,6 +18,6 @@ higher platform package (connectors, lakehouse, access, pipelines).
 * :mod:`~data_platform_core.manifest` - pipeline output manifests (``manifest`` extra).
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = ["__version__"]

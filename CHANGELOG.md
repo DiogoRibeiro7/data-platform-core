@@ -3,6 +3,13 @@
 All notable changes to this package are recorded here. Versions follow semantic versioning; before
 1.0, a breaking change needs a new minor version.
 
+## [0.2.1] - 2026-12-10
+
+### Changed
+
+- Licence: the PolyForm Noncommercial License 1.0.0 replaces the MIT License (see
+  [LICENSE](LICENSE)). The code is that of 0.2.0, which remains available under the MIT License.
+
 ## [0.2.0] - unreleased
 
 Three modules added from `data-platform-lab` at commit
