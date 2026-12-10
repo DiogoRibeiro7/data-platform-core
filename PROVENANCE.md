@@ -8,7 +8,9 @@ there unmodified.
 - Source repository: <https://github.com/DiogoRibeiro7/data-platform-lab>
 - Source commit: `725758dd4bea30cba717dd0677f6a9a26e9b10bb` (branch `refactor/shared-helpers`,
   "Move shared helpers below the modules that use them", 2026-12-06)
-- Licence: MIT, with the source repository's copyright notice ([LICENSE](LICENSE))
+- Licence: MIT at extraction, with the source repository's copyright notice; the PolyForm
+  Noncommercial License 1.0.0 since 2026-12-10 ([LICENSE](LICENSE)). Releases up to and
+  including `v0.2.0` remain available under the MIT License.
 
 The source commit above is that of release 0.1.0, and the tables below up to
 [Added in 0.2.0](#added-in-020) describe that release. Files added later are listed in their
