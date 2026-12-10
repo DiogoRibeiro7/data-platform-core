@@ -81,16 +81,16 @@ Poetry:
 
 ```toml
 [tool.poetry.dependencies]
-data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0" }
+data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.1" }
 # or, with the manifest writer:
-# data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0", extras = ["manifest"] }
+# data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.1", extras = ["manifest"] }
 ```
 
 pip:
 
 ```sh
-pip install "data-platform-core @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.0"
-pip install "data-platform-core[manifest] @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.0"
+pip install "data-platform-core @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.1"
+pip install "data-platform-core[manifest] @ git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.1"
 ```
 
 Python 3.11 to 3.14. Without the `manifest` extra every module except

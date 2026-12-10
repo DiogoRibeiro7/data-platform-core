@@ -119,3 +119,13 @@ status in the `PROVIDERS` registry of `config/providers.py`, which the 0.1.0 sli
 |---|---|
 | `pyproject.toml` | version 0.2.0 |
 | `README.md`, `CHANGELOG.md`, `PROVENANCE.md` | the new modules, the 0.2.0 entry and this section |
+
+## 0.2.1 The licence
+
+Nothing was extracted. The code is that of `v0.2.0`: only the licence changed, to the PolyForm
+Noncommercial License 1.0.0 (pull request #3), and the version.
+
+| File here | Treatment |
+|---|---|
+| `pyproject.toml`, `src/data_platform_core/__init__.py` | version 0.2.1 |
+| `README.md`, `CHANGELOG.md`, `PROVENANCE.md` | the install examples, the 0.2.1 entry and this section |
